@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#176b45"><title>Eco Challenge</title>
+<style>
+:root{--green:#176b45;--mint:#e8f5ec;--ink:#183329;--orange:#f3a63b;--red:#c84747}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:linear-gradient(145deg,#e9f7ed,#d6eee0);color:var(--ink);min-height:100vh}
+main{max-width:760px;margin:auto;padding:22px}.panel{background:white;border-radius:22px;padding:24px;box-shadow:0 12px 35px #174a3020;margin:14px 0}
+h1{margin:0;color:var(--green);font-size:2.1rem}h2{margin-top:0}.muted{color:#557265}.tag{display:inline-block;background:var(--mint);color:var(--green);padding:6px 11px;border-radius:20px;font-size:.85rem}
+button{border:0;border-radius:13px;padding:13px 18px;background:var(--green);color:white;font-weight:700;font-size:1rem;cursor:pointer;margin:5px 4px 5px 0}
+button.secondary{background:#e6f2e9;color:var(--green)}button.warn{background:var(--orange);color:#392500}
+button:disabled{opacity:.55;cursor:not-allowed}.choices{display:grid;gap:10px}.choices button{text-align:left;background:#f0f7f2;color:var(--ink);border:2px solid #dcebe0}
+.choices button:hover{border-color:var(--green)}.choices button.correct{background:#d9f4df;border-color:#238348}.choices button.wrong{background:#fde5e3;border-color:var(--red)}
+.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.progress{height:9px;background:#e4eee7;border-radius:20px;overflow:hidden;margin:15px 0}.bar{height:100%;background:#2d9b5d;width:0}
+.feedback{padding:13px;border-radius:12px;background:#f3f7f4;margin-top:12px}.hidden{display:none}.big{font-size:2.5rem;font-weight:800;color:var(--green)}
+footer{text-align:center;color:#648071;font-size:.82rem;padding:14px}
+</style></head>
+<body><main>
+<section id="home" class="panel">
+<span class="tag">GAME EDUKASI LINGKUNGAN</span><h1>🌱 Eco Challenge</h1>
+<p class="muted">Belajar memilah sampah dengan cara seru. Jawab pertanyaan, kumpulkan poin, dan jadilah Sahabat Bumi!</p>
+<div class="panel" style="background:#f2faf4;box-shadow:none"><b>Tujuan permainan</b><p>Kenali sampah organik, anorganik, dan B3 serta kebiasaan mengelola sampah yang bertanggung jawab.</p></div>
+<p><b>Aturan:</b> 15 soal • 20 detik per soal • +10 poin untuk jawaban benar.</p>
+<button onclick="startGame()">Mulai bermain</button><button class="secondary" onclick="showRules()">Petunjuk</button>
+</section>
+<section id="rules" class="panel hidden"><h2>📘 Petunjuk permainan</h2><ol><li>Tekan Mulai bermain.</li><li>Pilih satu jawaban yang paling tepat.</li><li>Setiap jawaban benar mendapat 10 poin.</li><li>Jawaban salah tidak mendapat poin; baca penjelasannya.</li><li>Waktu tiap soal adalah 20 detik. Jika habis, lanjut ke soal berikutnya.</li><li>Selesaikan 15 soal untuk melihat hasil akhir.</li></ol><button onclick="backHome()">Kembali</button></section>
+<section id="game" class="panel hidden">
+<div class="top"><span class="tag" id="level">Level 1</span><span class="tag" id="timer">⏱ 20 dtk</span><span class="tag" id="score">Skor: 0</span></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<p class="muted" id="counter">Soal 1 dari 15</p><h2 id="question"></h2><div class="choices" id="choices"></div>
+<div id="feedback" class="feedback hidden" aria-live="polite"></div><button id="next" class="hidden" onclick="nextQuestion()">Soal berikutnya →</button>
+</section>
+<section id="result" class="panel hidden"><span class="tag">HASIL PERMAINAN</span><h2>🏆 Tantangan selesai!</h2><div class="big" id="finalScore">0</div><p id="resultText"></p><p id="review"></p><button onclick="startGame()">Main lagi</button><button class="secondary" onclick="backHome()">Menu utama</button></section>
+<footer>Eco Challenge • Kelompok 6 • Teknik Informatika</footer>
+</main>
+<script>
+const questions = [
+{q:"Sisa kulit pisang termasuk jenis sampah …",a:["Organik","Anorganik","B3"],c:0,e:"Kulit pisang berasal dari makhluk hidup dan mudah terurai, sehingga termasuk organik."},
+{q:"Botol plastik minuman umumnya termasuk sampah …",a:["Organik","Anorganik","B3"],c:1,e:"Plastik merupakan bahan buatan yang sulit terurai secara alami."},
+{q:"Baterai bekas sebaiknya diperlakukan sebagai …",a:["Sampah organik","Sampah biasa","Limbah B3"],c:2,e:"Baterai dapat mengandung bahan berbahaya sehingga perlu dikumpulkan terpisah."},
+{q:"Daun kering dapat dimanfaatkan untuk membuat …",a:["Kompos","Bahan bakar baterai","Kaca"],c:0,e:"Daun kering dapat diolah menjadi kompos melalui proses penguraian."},
+{q:"Contoh sampah anorganik yang dapat didaur ulang adalah …",a:["Sisa nasi","Kaleng aluminium","Kulit jeruk"],c:1,e:"Kaleng aluminium dapat dipilah dan didaur ulang."},
+{q:"Apa kepanjangan prinsip 3R dalam pengelolaan sampah?",a:["Reduce, Reuse, Recycle","Read, Run, Rest","Repair, Remove, Return"],c:0,e:"3R berarti mengurangi, menggunakan kembali, dan mendaur ulang."},
+{q:"Lampu neon rusak sebaiknya …",a:["Dibuang ke sungai","Dicampur dengan sisa makanan","Diserahkan ke pengelola limbah khusus"],c:2,e:"Lampu tertentu mengandung zat yang perlu penanganan khusus."},
+{q:"Mengurangi penggunaan kantong plastik merupakan contoh …",a:["Reduce","Reuse","Recycle"],c:0,e:"Reduce berarti mengurangi timbulan sampah sejak awal."},
+{q:"Kardus bekas yang masih layak dapat digunakan kembali. Ini disebut …",a:["Reduce","Reuse","Recycle"],c:1,e:"Reuse adalah menggunakan kembali barang yang masih layak."},
+{q:"Mengolah kertas bekas menjadi kertas daur ulang termasuk …",a:["Recycle","Reduce","Membuang"],c:0,e:"Recycle adalah mendaur ulang bahan menjadi produk yang dapat dimanfaatkan."},
+{q:"Sisa sayuran dari dapur paling tepat dipilah ke kategori …",a:["Organik","B3","Elektronik"],c:0,e:"Sisa sayuran mudah terurai dan dapat diolah menjadi kompos."},
+{q:"Mengapa sampah perlu dipilah dari sumbernya?",a:["Agar semua sampah tercampur","Memudahkan pengolahan dan daur ulang","Agar tempat sampah cepat penuh"],c:1,e:"Pemilahan membantu menentukan penanganan yang tepat dan mengurangi pencemaran."},
+{q:"Contoh limbah elektronik adalah …",a:["Kabel charger rusak","Daun mangga","Ampas teh"],c:0,e:"Kabel dan perangkat elektronik bekas perlu dikelola melalui jalur yang sesuai."},
+{q:"Tindakan yang tepat saat menemukan pecahan kaca adalah …",a:["Mengambil dengan tangan kosong","Membungkus/menangani dengan aman dan memberi tanda","Mencampur ke kompos"],c:1,e:"Pecahan kaca berisiko melukai; tangani dengan alat pelindung dan wadah aman."},
+{q:"Kebiasaan paling baik untuk mengurangi sampah saat membeli minuman adalah …",a:["Membawa botol minum sendiri","Meminta dua sedotan sekali pakai","Memilih kemasan berlapis sebanyak mungkin"],c:0,e:"Botol pakai ulang mengurangi kebutuhan kemasan sekali pakai."}
+];
+let index=0,score=0,correct=0,time=20,tick=null,locked=false;
+const $=id=>document.getElementById(id);
+function hideAll(){["home","rules","game","result"].forEach(x=>$(x).classList.add("hidden"))}
+function backHome(){clearInterval(tick);hideAll();$("home").classList.remove("hidden")}
+function showRules(){hideAll();$("rules").classList.remove("hidden")}
+function startGame(){clearInterval(tick);index=0;score=0;correct=0;hideAll();$("game").classList.remove("hidden");render()}
+function render(){
+ locked=false;time=20;const q=questions[index];
+ $("level").textContent="Level "+(index<5?1:index<10?2:3);
+ $("timer").textContent="⏱ "+time+" dtk";$("score").textContent="Skor: "+score;
+ $("counter").textContent=`Soal ${index+1} dari ${questions.length}`;
+ $("bar").style.width=(index/questions.length*100)+"%";$("question").textContent=q.q;
+ $("feedback").classList.add("hidden");$("next").classList.add("hidden");$("choices").innerHTML="";
+ q.a.forEach((answer,i)=>{const b=document.createElement("button");b.textContent=String.fromCharCode(65+i)+". "+answer;b.onclick=()=>choose(i,b);$("choices").appendChild(b)});
+ clearInterval(tick);tick=setInterval(()=>{time--;$("timer").textContent="⏱ "+time+" dtk";if(time<=0){clearInterval(tick);choose(-1,null)}},1000);
+}
+function choose(choice,button){
+ if(locked)return;locked=true;clearInterval(tick);const q=questions[index];const buttons=[...$("choices").children];
+ buttons.forEach((b,i)=>{b.disabled=true;if(i===q.c)b.classList.add("correct")});
+ if(choice===q.c){score+=10;correct++}else if(button&&button!==null){button.classList.add("wrong")}
+ $("score").textContent="Skor: "+score;
+ $("feedback").classList.remove("hidden");
+ $("feedback").innerHTML=(choice===q.c?"<b>Benar! +10 poin.</b>":"<b>"+(choice===-1?"Waktu habis.":"Belum tepat.")+"</b>")+" "+q.e;
+ $("next").textContent=index===questions.length-1?"Lihat hasil →":"Soal berikutnya →";$("next").classList.remove("hidden");
+}
+function nextQuestion(){index++;if(index<questions.length)render();else finish()}
+function finish(){hideAll();$("result").classList.remove("hidden");$("finalScore").textContent=score+" / 150";$("resultText").textContent=`Jawaban benar: ${correct} dari ${questions.length}. `+(score>=120?"Hebat! Kamu Sahabat Bumi yang tangguh.":score>=80?"Bagus! Terus tingkatkan pengetahuanmu.":"Terus belajar dan coba lagi, ya!");$("review").textContent="Ingat: pilah sampah dari sumbernya, kurangi barang sekali pakai, dan serahkan limbah khusus ke pengelola yang tepat."}
+</script></body></html>

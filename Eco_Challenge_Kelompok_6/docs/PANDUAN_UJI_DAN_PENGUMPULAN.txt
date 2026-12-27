@@ -1,0 +1,12 @@
+CHECKLIST SEBELUM PENGUMPULAN
+[ ] Buka app/index.html di Chrome/Edge dan coba seluruh 15 soal.
+[ ] Pastikan jawaban benar menambah 10 poin dan jawaban salah tidak menambah skor.
+[ ] Tunggu timer sampai 0 pada satu soal.
+[ ] Selesaikan permainan dan cocokkan skor dengan jumlah jawaban benar.
+[ ] Coba tombol Main lagi dan Petunjuk.
+[ ] Build APK dari folder android_webview melalui Android Studio.
+[ ] Instal APK pada ponsel Android dan uji ulang seluruh fungsi.
+[ ] Ambil screenshot nyata: menu utama, petunjuk, soal, umpan balik, hasil akhir.
+[ ] Masukkan screenshot ke makalah jika dosen meminta bukti tampilan.
+[ ] Pastikan setiap anggota memahami bagian proyek dan kontribusinya.
+[ ] Periksa kembali format, identitas, dan tautan/form pengumpulan dari dosen.
